@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import "./globals.css" // Your global Tailwind styles
 
 export const metadata: Metadata = {
-  title: "My Awesome App",
+  title: "CourtLy",
   description: "Built with Next.js",
 }
 
