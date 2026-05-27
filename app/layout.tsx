@@ -1,6 +1,8 @@
 // app/layout.tsx
 import type { Metadata } from "next"
 import "./globals.css" // Your global Tailwind styles
+import Script from "next/script"
+
 
 export const metadata: Metadata = {
   title: "CourtLy",
@@ -14,7 +16,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>{children}
+
+        <Script
+          src="https://app.sandbox.midtrans.com/snap/snap.js"
+          data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
+          strategy="beforeInteractive"
+        />
+      </body>
+
     </html>
   )
 }

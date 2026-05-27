@@ -68,7 +68,9 @@ export default function LapanganDetailPage() {
   const [activeCourt, setActiveCourt] = useState(0)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
+  const [selectedSlotID, setSelectedSlotID] = useState(0);
   const [availableDates] = useState(getNext7Days())
+
 
   const [detail, setDetail] = useState<Venue[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -115,6 +117,11 @@ export default function LapanganDetailPage() {
 
     fetchSlots();
   }, [selectedDate, activeCourt, court]); // Trigger ini akan menembak API ulang
+
+  useEffect(()=> {
+    const reslt = api.get('/bookingCode')
+    const code = "FTB-"
+  })
 
 
   if (isLoading) {
@@ -215,8 +222,8 @@ export default function LapanganDetailPage() {
                       setSelectedSlot(null);
                     }}
                     className={`relative overflow-hidden rounded-lg border-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wider transition-all ${activeCourt === i
-                        ? "border-lime-500 bg-lime-500/10 text-lime-400 shadow-[0_0_15px_rgba(132,204,22,0.15)]"
-                        : "border-slate-800 bg-transparent text-slate-500 hover:border-slate-700 hover:text-slate-300"
+                      ? "border-lime-500 bg-lime-500/10 text-lime-400 shadow-[0_0_15px_rgba(132,204,22,0.15)]"
+                      : "border-slate-800 bg-transparent text-slate-500 hover:border-slate-700 hover:text-slate-300"
                       }`}
                   >
                     {c.name}
@@ -251,10 +258,10 @@ export default function LapanganDetailPage() {
                       setSelectedSlot(null)
                     }}
                     className={`relative flex min-w-[90px] flex-col items-center justify-center gap-1 rounded-lg border-2 p-3 transition-all ${d.isFull
-                        ? "cursor-not-allowed border-transparent bg-slate-950/50 text-slate-700/50"
-                        : selectedDate === d.id
-                          ? "border-lime-500 bg-lime-500 text-slate-950 shadow-[0_0_20px_rgba(132,204,22,0.4)]"
-                          : "border-slate-700 bg-slate-800 text-slate-300 hover:border-lime-500/50 hover:bg-slate-700"
+                      ? "cursor-not-allowed border-transparent bg-slate-950/50 text-slate-700/50"
+                      : selectedDate === d.id
+                        ? "border-lime-500 bg-lime-500 text-slate-950 shadow-[0_0_20px_rgba(132,204,22,0.4)]"
+                        : "border-slate-700 bg-slate-800 text-slate-300 hover:border-lime-500/50 hover:bg-slate-700"
                       }`}
                   >
                     {d.isFull && (
@@ -297,12 +304,15 @@ export default function LapanganDetailPage() {
                           <button
                             key={slot.id}
                             disabled={slot.status === "booked"}
-                            onClick={() => setSelectedSlot(uiTime === selectedSlot ? null : uiTime)}
+                            onClick={() => {
+                              setSelectedSlot(uiTime === selectedSlot ? null : uiTime)
+                               setSelectedSlotID(slot.id)
+                            }}
                             className={`relative flex h-12 items-center justify-center rounded-lg border-2 text-[13px] font-black transition-all ${slot.status === "booked"
-                                ? "cursor-not-allowed border-transparent bg-slate-950/50 text-slate-700/50"
-                                : selectedSlot === uiTime
-                                  ? "border-lime-500 bg-lime-500 text-slate-950 shadow-[0_0_20px_rgba(132,204,22,0.4)]"
-                                  : "border-slate-700 bg-slate-800 text-slate-300 hover:border-lime-500/50 hover:bg-slate-700"
+                              ? "cursor-not-allowed border-transparent bg-slate-950/50 text-slate-700/50"
+                              : selectedSlot === uiTime
+                                ? "border-lime-500 bg-lime-500 text-slate-950 shadow-[0_0_20px_rgba(132,204,22,0.4)]"
+                                : "border-slate-700 bg-slate-800 text-slate-300 hover:border-lime-500/50 hover:bg-slate-700"
                               }`}
                           >
                             {slot.status === "booked" && (
