@@ -27,68 +27,7 @@ type Venue = {
 
 
 
-const SAMPLE_VENUES = [
-    {
-        id: 1,
-        name: "GOR Futsal Majapahit",
-        sport: "Futsal",
-        location: "Semarang Selatan",
-        distance: "1.2 km",
-        price: 80000,
-        slots: 4,
-        indoor: true,
-    },
-    {
-        id: 2,
-        name: "Hall Badminton Diponegoro",
-        sport: "Badminton",
-        location: "Tembalang",
-        distance: "0.8 km",
-        price: 45000,
-        slots: 6,
-        indoor: true,
-    },
-    {
-        id: 3,
-        name: "Arena Basket Simpang Lima",
-        sport: "Basket",
-        location: "Semarang Tengah",
-        distance: "3.1 km",
-        price: 120000,
-        slots: 2,
-        indoor: false,
-    },
-    {
-        id: 4,
-        name: "Futsal Arena Banyumanik",
-        sport: "Futsal",
-        location: "Banyumanik",
-        distance: "2.4 km",
-        price: 70000,
-        slots: 5,
-        indoor: true,
-    },
-    {
-        id: 5,
-        name: "GOR Tri Lomba Juang",
-        sport: "Badminton",
-        location: "Semarang Utara",
-        distance: "4.0 km",
-        price: 50000,
-        slots: 8,
-        indoor: true,
-    },
-    {
-        id: 6,
-        name: "Sport Center Tembalang",
-        sport: "Futsal",
-        location: "Tembalang",
-        distance: "1.5 km",
-        price: 90000,
-        slots: 1,
-        indoor: false,
-    },
-]
+
 
 function formatRupiah(n: number) {
     return new Intl.NumberFormat("id-ID", {
@@ -209,7 +148,7 @@ export default function HomePage() {
                         {/* Result header */}
                         <div className="mb-6 flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-400">
-                                <span className="font-black text-lime-400">{SAMPLE_VENUES.length}</span> Arena Siap Tempur
+                                <span className="font-black text-lime-400">{data.length}</span> Arena Siap Tempur
                             </p>
                             <select className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 outline-none focus:border-lime-400">
                                 <option>Paling Relevan</option>
