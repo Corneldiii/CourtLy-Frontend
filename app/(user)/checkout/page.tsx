@@ -53,23 +53,23 @@ export default function CheckoutPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const date     = searchParams.get("date")     // "2025-05-26"
-  const time     = searchParams.get("time")     // "11.00"
-  const courtId  = searchParams.get("court")    // "1"
+  const date = searchParams.get("date")     // "2025-05-26"
+  const time = searchParams.get("time")     // "11.00"
+  const courtId = searchParams.get("court")    // "1"
 
-  const [venue, setVenue]           = useState<Venue | null>(null)
-  const [court, setCourt]           = useState<Court | null>(null)
-  const [slotId, setSlotId]         = useState<number | null>(null)
-  const [isLoading, setIsLoading]   = useState(true)
-  const [isBooking, setIsBooking]   = useState(false)
+  const [venue, setVenue] = useState<Venue | null>(null)
+  const [court, setCourt] = useState<Court | null>(null)
+  const [slotId, setSlotId] = useState<number | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isBooking, setIsBooking] = useState(false)
   const [bookingCode, setBookingCode] = useState<string | null>(null)
-  const [error, setError]           = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   // Hitung harga
-  const isNight     = time ? parseInt(time) >= 18 : false
-  const priceRaw    = isNight ? parseInt(court?.price_night ?? "0") : parseInt(court?.price_per_hour ?? "0")
-  const serviceFee  = 2000
-  const totalPrice  = priceRaw + serviceFee
+  const isNight = time ? parseInt(time) >= 18 : false
+  const priceRaw = isNight ? parseInt(court?.price_night ?? "0") : parseInt(court?.price_per_hour ?? "0")
+  const serviceFee = 2000
+  const totalPrice = priceRaw + serviceFee
 
   // Format tanggal tampilan
   const displayDate = date
@@ -115,37 +115,48 @@ export default function CheckoutPage() {
     setError(null)
 
     try {
-      // 1. Buat booking di Laravel → dapat booking_code + snap_token
       const res = await api.post("/booking/store", {
-        slot_id:     slotId,
+        slot_id: slotId,
         total_price: priceRaw,
       })
 
       const { booking_code, snap_token } = res.data
       setBookingCode(booking_code)
 
-      // 2. Buka popup Midtrans Snap
+      // Tunggu snap ready dulu
+      const waitForSnap = () => new Promise<void>((resolve, reject) => {
+        let tries = 0
+        const interval = setInterval(() => {
+          if (window.snap) {
+            clearInterval(interval)
+            resolve()
+          }
+          if (tries++ > 20) { // timeout 10 detik
+            clearInterval(interval)
+            reject(new Error("Midtrans gagal dimuat."))
+          }
+        }, 500)
+      })
+
+      await waitForSnap()
+
       window.snap.pay(snap_token, {
         onSuccess: (result) => {
-          console.log("Pembayaran berhasil", result)
           router.push(`/booking/${booking_code}?status=success`)
         },
-        onPending: (result) => {
-          console.log("Pembayaran pending", result)
+        onPending: () => {
           router.push(`/booking/${booking_code}?status=pending`)
         },
-        onError: (result) => {
-          console.error("Pembayaran error", result)
+        onError: () => {
           setError("Pembayaran gagal. Silakan coba lagi.")
           setIsBooking(false)
         },
         onClose: () => {
-          // User tutup popup tanpa bayar
           setIsBooking(false)
         },
       })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan. Silakan coba lagi."
+      const msg = err instanceof Error ? err.message : "Terjadi kesalahan."
       setError(msg)
       setIsBooking(false)
     }
@@ -204,13 +215,13 @@ export default function CheckoutPage() {
               <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">Detail Arena</p>
               <div className="space-y-3 text-sm">
                 {[
-                  ["Arena",      venue?.name ?? "-"],
-                  ["Lapangan",   court?.name ?? "-"],
-                  ["Lokasi",     `${venue?.district}, ${venue?.city}`],
-                  ["Tanggal",    displayDate],
-                  ["Waktu",      `${time} – ${endTime} WIB`],
-                  ["Sesi",       isNight ? "Malam (Lampu Menyala)" : "Siang"],
-                  ["Tipe",       court?.sport_type ?? "-"],
+                  ["Arena", venue?.name ?? "-"],
+                  ["Lapangan", court?.name ?? "-"],
+                  ["Lokasi", `${venue?.district}, ${venue?.city}`],
+                  ["Tanggal", displayDate],
+                  ["Waktu", `${time} – ${endTime} WIB`],
+                  ["Sesi", isNight ? "Malam (Lampu Menyala)" : "Siang"],
+                  ["Tipe", court?.sport_type ?? "-"],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between gap-4">
                     <span className="font-medium text-slate-500">{label}</span>
